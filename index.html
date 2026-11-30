@@ -1,7 +1,20 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e1e1e">
+<meta name="description" content="Convert images between PNG, WebP, JPEG, SVG and PDF in your browser. Nothing is uploaded.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Format Swap">
+<meta name="application-name" content="Format Swap">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Format Swap</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: one working column. Drop zone on top, output settings beside it on wide screens, converted files listed below with per-file save. */
 :root {
@@ -14,8 +27,8 @@
   --accent-fg: #ffffff;
   --accent-soft: #dff0ee;
   --danger: #b3261e;
-  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,13 +47,131 @@
 body {
   background: var(--bg); color: var(--fg); font-family: var(--font-body);
   font-size: 15px; line-height: 1.5;
-  padding-block: 28px 56px;
+  margin: 0;
+}
+.wrap {
+  max-width: 920px; margin: 0 auto; display: grid; gap: 20px;
+  padding-block: 24px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 20px; }
-h1 { font-family: var(--font-display); font-weight: 700; font-size: 2rem; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-.lede { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+
+/* ---- gameportal.win house styling: top bar ----
+   Always dark in both themes. Source: Trifold Pawns beta page.
+   Layout: badge + install button left, title and tagline centered, free slot right. */
+:root {
+  --hs-bar: #1e1e1e; --hs-line: #444; --hs-title: #ffffff; --hs-sub: #aaaaaa;
+  --hs-badge: #8e44ad; --hs-badge-hover: #7d3c98; --hs-qr-bg: #ffffff;
+  --hs-install: #1e8449; --hs-install-hover: #166b3a; --hs-installed: #c0392b; --hs-installed-hover: #a33025;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--hs-bar);
+}
+.top-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 100;
+  height: 70px; box-sizing: border-box;
+  background: var(--hs-bar); border-bottom: 1px solid var(--hs-line);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 30px;
+  padding-left: max(30px, env(safe-area-inset-left, 0px));
+  padding-right: max(30px, env(safe-area-inset-right, 0px));
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.header-left, .header-right { flex: 1; display: flex; align-items: center; min-width: 0; }
+.header-left { gap: 15px; }
+.header-right { justify-content: flex-end; }
+.header-titles { flex: 2; text-align: center; min-width: 0; }
+.header-titles h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; color: var(--hs-title); }
+.header-titles p { margin: 0; font-size: 13px; color: var(--hs-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--hs-badge); color: #fff;
+  padding: 4px 10px 4px 4px; border-radius: 5px;
+  text-decoration: none; font-size: 11px; font-weight: bold; line-height: 1.2; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transform-origin: top left;
+  transition: transform 0.18s ease-in-out, background 0.18s;
+}
+.brand-badge:hover { background: var(--hs-badge-hover); transform: scale(2.1); z-index: 300; }
+.brand-badge:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.brand-badge-qr { display: block; background: var(--hs-qr-bg); padding: 2px; border-radius: 3px; line-height: 0; flex-shrink: 0; }
+.brand-badge-qr svg { display: block; }
+.brand-badge-label strong { font-size: 12px; }
+.app-install-btn {
+  border: none; border-radius: 4px; padding: 8px 14px;
+  font-family: inherit; font-size: 12px; font-weight: bold; color: #fff;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  transition: background 0.15s, transform 0.15s;
+}
+.app-install-btn:hover { transform: translateY(-1px); }
+.app-install-btn.is-installable { background: var(--hs-install); }
+.app-install-btn.is-installable:hover { background: var(--hs-install-hover); }
+.app-install-btn.is-installed { background: var(--hs-installed); }
+.app-install-btn.is-installed:hover { background: var(--hs-installed-hover); }
+@media screen and (max-width: 700px) {
+  .top-header {
+    position: static; height: auto; flex-wrap: wrap; gap: 6px 10px;
+    padding: 8px 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .header-left, .header-right { flex: 1 1 auto; }
+  .header-left { gap: 10px; }
+  .header-titles { order: 3; flex: 1 1 100%; text-align: left; }
+  .header-titles h1 { font-size: 17px; margin: 0; }
+  .header-titles p { display: none; }
+}
+@media print { .top-header, .brand-badge, .app-install-btn, .card-modal { display: none !important; } }
+
+/* ---- gameportal.win house styling: privacy ribbon and statement ---- */
+:root {
+  --hs-panel: #2a2a2a; --hs-item: #222222; --hs-item-line: #333333; --hs-text: #cccccc; --hs-text-dim: #b5b5b5;
+  --hs-good: #1d8a63; --hs-warn: #b9770e; --hs-link: #3498db;
+}
+.privacy-ribbon {
+  display: flex; align-items: center; gap: 7px; position: relative; margin-right: 12px;
+  background: linear-gradient(135deg, #14684a, #0e4d37); color: #dff5ea; border: 1px solid var(--hs-good);
+  border-radius: 4px; padding: 6px 10px 6px 9px;
+  font-family: inherit; font-size: 10px; font-weight: bold; line-height: 1.15; text-align: left; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: background 0.15s, transform 0.15s;
+}
+.privacy-ribbon:hover { background: linear-gradient(135deg, #18805a, #116043); transform: translateY(-1px); }
+.privacy-ribbon::after {
+  content: ""; position: absolute; right: -1px; top: 0; bottom: 0; width: 8px;
+  background: var(--hs-bar); clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.privacy-ribbon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.privacy-ribbon-icon { font-size: 14px; line-height: 1; }
+.privacy-ribbon-text { letter-spacing: 0.3px; }
+.card-modal {
+  display: none; position: fixed; inset: 0; z-index: 300; box-sizing: border-box;
+  background: rgba(0,0,0,0.65); align-items: center; justify-content: center;
+  padding: 30px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: system-ui, -apple-system, sans-serif; color: var(--hs-text);
+}
+.card-modal-panel {
+  background: var(--hs-panel); border: 1px solid var(--hs-line); border-radius: 10px;
+  width: 100%; max-width: 640px; max-height: 84vh; display: flex; flex-direction: column; min-width: 0;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+}
+.card-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--hs-line); }
+.card-modal-header h2 { margin: 0; font-size: 17px; color: #fff; }
+.card-modal-close { background: none; border: none; color: #bbb; font-size: 24px; cursor: pointer; line-height: 1; padding: 0 4px; font-weight: 400; }
+.card-modal-close:hover { color: #fff; transform: none; }
+.card-modal-body { padding: 12px 18px 18px; overflow-y: auto; }
+.privacy-lead { margin: 0 0 14px; font-size: 12.5px; color: var(--hs-text); line-height: 1.55; padding-bottom: 12px; border-bottom: 1px solid #3a3a3a; }
+.privacy-item { background: var(--hs-item); border: 1px solid var(--hs-item-line); border-left: 3px solid var(--hs-good); border-radius: 5px; padding: 10px 12px; margin-bottom: 8px; }
+.privacy-item-caveat { border-left-color: var(--hs-warn); }
+.privacy-item h3 { margin: 0 0 5px; font-size: 12.5px; color: #fff; }
+.privacy-item p { margin: 0 0 6px; font-size: 11.5px; color: var(--hs-text-dim); line-height: 1.55; }
+.privacy-item p:last-child { margin-bottom: 0; }
+.privacy-item a { color: var(--hs-link); font-weight: bold; text-decoration: none; }
+.privacy-item a:hover { text-decoration: underline; }
+.privacy-item code { background: #1a1a1a; border: 1px solid #383838; border-radius: 3px; padding: 0 4px; font-size: 10.5px; color: #ddd; }
+@media screen and (max-width: 700px) { .privacy-ribbon { margin-right: 0; } .privacy-ribbon::after { display: none; } .card-modal { padding: 8px 16px; } .card-modal-panel { max-height: 92vh; } }
 .top { display: grid; gap: 16px; grid-template-columns: 1.15fr 1fr; align-items: stretch; }
 @media (max-width: 720px) { .top { grid-template-columns: 1fr; } }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
@@ -107,11 +238,31 @@ ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 @media (prefers-reduced-motion: no-preference) { .drop, .seg span { transition: background 0.15s, border-color 0.15s; } }
 </style>
 
-<div class="wrap">
-  <header>
+</head>
+<body>
+<header class="top-header">
+  <div class="header-left">
+    <a href="https://tools.gameportal.win" target="_blank" rel="noopener" class="brand-badge"
+       title="Visit tools.gameportal.win — hover to enlarge the code">
+      <span class="brand-badge-qr" id="brand-badge-qr"></span>
+      <span class="brand-badge-label">Visit<br><strong>GamePortal</strong></span>
+    </a>
+    <button id="install-app-btn" class="app-install-btn" type="button" hidden>Install App</button>
+  </div>
+  <div class="header-titles">
     <h1>Format Swap</h1>
-    <p class="lede">Convert images between PNG, WebP, JPEG, SVG and PDF. Everything runs in your browser, so your files are never uploaded.</p>
-  </header>
+    <p>Convert images between PNG, WebP, JPEG, SVG and PDF.</p>
+  </div>
+  <div class="header-right">
+    <button class="privacy-ribbon" id="privacy-btn" type="button" title="How this page handles your data">
+      <span class="privacy-ribbon-icon" aria-hidden="true">🔒</span>
+      <span class="privacy-ribbon-text">Private<br>by design</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="lede">Everything runs in your browser, so your files are never uploaded.</p>
 
   <div class="top">
     <label class="panel drop" id="drop" tabindex="0">
@@ -157,6 +308,35 @@ ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
     </div>
     <ul id="items"></ul>
   </section>
+</div>
+<div class="card-modal" id="privacy-modal">
+  <div class="card-modal-panel" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="card-modal-header">
+      <h2 id="privacy-title">🔒 Privacy</h2>
+      <button class="card-modal-close" id="privacy-close" type="button" title="Close" aria-label="Close">&times;</button>
+    </div>
+    <div class="card-modal-body">
+      <p class="privacy-lead">This tool collects nothing about you. Below is a plain description of how it behaves, not a legal document.</p>
+      <section class="privacy-item">
+        <h3>✅ Your images never leave your device</h3>
+        <p>Every conversion happens in your web browser. Your images are not uploaded anywhere. A converted file is written to your own computer only when you click Save.</p>
+      </section>
+      <section class="privacy-item">
+        <h3>✅ Available formats depend on your browser</h3>
+        <p>Your browser does the converting, so what you can open and save depends on which browser you use. Opening works for whatever your browser can display, usually PNG, JPEG, WebP, GIF, BMP and SVG, and AVIF in newer browsers. Saving as PNG and JPEG works everywhere. WebP works in most current browsers, and the WebP button is greyed out if yours can't. SVG and PDF files are assembled by this page from your browser's PNG and JPEG output.</p>
+        <p>The same image can come out a little different in size or quality from one browser to another.</p>
+      </section>
+      <section class="privacy-item">
+        <h3>✅ No accounts, cookies or third-party requests</h3>
+        <p>There is no sign-in, no advertising and no analytics script of its own. The page sets no cookies and keeps nothing in your browser's storage. It loads no outside fonts, scripts or images. If you install it as an app, your browser keeps copies of the page's own files so it opens offline. Clearing site data for this site removes them.</p>
+      </section>
+      <section class="privacy-item privacy-item-caveat" id="host-note"></section>
+      <section class="privacy-item privacy-item-caveat">
+        <h3>⚠️ Links that leave this page</h3>
+        <p>The GamePortal badge is an ordinary link to tools.gameportal.win. Nothing is sent to that site unless you click it, and its own policies apply once you are there.</p>
+      </section>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -359,7 +539,11 @@ function convertAll() { items.forEach(convertItem); }
 function convertSoon() { clearTimeout(timer); timer = setTimeout(convertAll, 250); }
 
 async function saveBlob(filename, data) {
-  if (!downloads) { toast('Saving is not available in this view.'); return; }
+  if (!downloads) {
+    if (!window.claude) { anchorSave(filename, data); return; }
+    toast('Saving is not available in this view.');
+    return;
+  }
   try {
     await downloads.save({ filename, data });
     toast('Saved ' + filename);
@@ -394,7 +578,7 @@ function render() {
   const done = items.filter((i) => i.status === 'done');
   $('count').textContent = items.length === 1 ? '1 image' : items.length + ' images';
   $('zip').hidden = items.length < 2;
-  $('zip').disabled = !done.length || !downloads;
+  $('zip').disabled = !done.length || !canSave();
   const ul = $('items');
   ul.textContent = '';
   for (const it of items) {
@@ -431,7 +615,7 @@ function render() {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = 'Save ' + (it.status === 'done' ? FORMATS[it.out.fmt].label : '');
-    b.disabled = it.status !== 'done' || !downloads;
+    b.disabled = it.status !== 'done' || !canSave();
     b.addEventListener('click', () => saveItem(it));
     acts.append(b);
     li.append(th, meta, acts);
@@ -501,7 +685,138 @@ drop.addEventListener('drop', (e) => {
   addFiles(Array.from(e.dataTransfer.files), false);
 });
 
+/* ---- gameportal.win house styling: badge QR (encodes https://tools.gameportal.win) ---- */
+const QR_ROWS = [
+  '11111110011110100011001111111','10000010010110001100001000001','10111010011110110100101011101',
+  '10111010010101001011101011101','10111010000100000110001011101','10000010110110011011101000001',
+  '11111110101010101010101111111','00000000011111011101000000000','10010110111010101010110100000',
+  '11000001011001011000101001001','10111111000111110101000011110','01101100101001001000001110110',
+  '10001010111110110101101001011','11010000010111111111110000000','10010110110101100000010001111',
+  '10111100110110010111011011010','10100111111001000101010000010','01110001110111111100011101001',
+  '10100110111100111010011100011','00000100001010100110100010011','10101010101010010000111110100',
+  '00000000100010110001100010111','11111110010100001100101010010','10000010100000110000100011100',
+  '10111010011110001110111110010','10111010101001010001001111101','10111010010001011001100011101',
+  '10000010011101001111110100010','11111110100000010010110110010'
+];
+const QR_QUIET = 4;
+const QR_TOTAL = QR_ROWS.length + QR_QUIET * 2;
+function qrSvgMarkup(sizePx) {
+  let rects = '';
+  QR_ROWS.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      if (row[x] === '1') {
+        let run = 1;
+        while (x + run < row.length && row[x + run] === '1') run++;
+        rects += '<rect x="' + (x + QR_QUIET) + '" y="' + (y + QR_QUIET) + '" width="' + run + '" height="1"/>';
+        x += run;
+      } else x++;
+    }
+  });
+  return '<svg width="' + sizePx + '" height="' + sizePx + '" viewBox="0 0 ' + QR_TOTAL + ' ' + QR_TOTAL +
+    '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR code linking to tools.gameportal.win">' +
+    '<rect width="' + QR_TOTAL + '" height="' + QR_TOTAL + '" fill="#ffffff"/><g fill="#000000">' + rects + '</g></svg>';
+}
+
+/* ---- gameportal.win house styling: install control ----
+   Shown only when this page can be installed as an app (the browser offered an
+   install prompt) or is already running as one. Otherwise it stays hidden. */
+let deferredInstall = null;
+function isRunningInstalled() {
+  return (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true;
+}
+function updateInstallButton() {
+  const btn = $('install-app-btn');
+  if (isRunningInstalled()) {
+    btn.hidden = false; btn.textContent = 'Uninstall App'; btn.className = 'app-install-btn is-installed';
+    btn.title = 'How to remove this app from your device';
+  } else if (deferredInstall) {
+    btn.hidden = false; btn.textContent = 'Install App'; btn.className = 'app-install-btn is-installable';
+    btn.title = 'Install as an app for offline use';
+  } else {
+    btn.hidden = true;
+  }
+}
+async function handleInstallClick() {
+  if (isRunningInstalled()) {
+    toast('Websites cannot uninstall themselves. Use your browser\'s app menu, or long-press the icon on your home screen.');
+    return;
+  }
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  const choice = await deferredInstall.userChoice;
+  deferredInstall = null;
+  updateInstallButton();
+  if (choice && choice.outcome === 'accepted') toast('Installing. The app will appear with your other apps.');
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; updateInstallButton(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallButton(); toast('Installed. You can now open it like any other app.'); });
+if (window.matchMedia) {
+  const mq = window.matchMedia('(display-mode: standalone)');
+  if (mq.addEventListener) mq.addEventListener('change', updateInstallButton);
+}
+$('install-app-btn').addEventListener('click', handleInstallClick);
+
+/* Saving: inside claude.ai the viewer's save prompt is used. Served from a normal
+   web address (window.claude is absent) a plain download link is used instead. */
+function canSave() { return !!downloads || !window.claude; }
+function anchorSave(filename, data) {
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast('Saved ' + filename);
+}
+
+/* ---- gameportal.win house styling: privacy statement ---- */
+function setupPrivacy() {
+  const note = $('host-note');
+  const host = location.hostname;
+  const h = document.createElement('h3');
+  const p1 = document.createElement('p');
+  if (/(^|\.)gameportal\.win$/i.test(host)) {
+    h.textContent = '⚠️ Hosting: Cloudflare';
+    p1.textContent = 'This page is served through Cloudflare. As the host and CDN, Cloudflare may process technical connection data when delivering the page to you, typically your IP address, the time of the request, your browser\'s user-agent, and security or bot-mitigation signals. If Cloudflare\'s own web analytics is switched on for this domain, it adds its own measurement script, which this page does not control.';
+    const p2 = document.createElement('p');
+    p2.append('That processing is Cloudflare\'s, not this tool\'s. Their handling of it is described in the ');
+    const a = document.createElement('a');
+    a.href = 'https://www.cloudflare.com/privacypolicy/'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Cloudflare Privacy Policy';
+    p2.append(a, '.');
+    note.append(h, p1, p2);
+  } else if (location.protocol === 'file:') {
+    h.textContent = '✅ No web host involved';
+    p1.textContent = 'You opened this page from a file on your own device, so no web host is involved.';
+    note.append(h, p1);
+  } else {
+    h.textContent = '⚠️ Hosting';
+    p1.textContent = 'This copy is served by ' + (host || 'its web host') + ', which may process technical connection data (such as your IP address, the time of the request and your browser) when delivering the page. That host\'s own privacy policy applies. The copy on gameportal.win is served through Cloudflare.';
+    note.append(h, p1);
+  }
+  const modal = $('privacy-modal');
+  const open = () => { modal.style.display = 'flex'; $('privacy-close').focus(); };
+  const close = () => { modal.style.display = 'none'; $('privacy-btn').focus(); };
+  $('privacy-btn').addEventListener('click', open);
+  $('privacy-close').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.style.display === 'flex') close(); });
+}
+
+/* ---- installable app: offline copy via service worker (only on a real web address) ---- */
+function initServiceWorker() {
+  if (window.claude || !('serviceWorker' in navigator)) return;
+  if (!window.isSecureContext || location.protocol === 'file:') return;
+  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+}
+
 async function init() {
+  $('brand-badge-qr').innerHTML = qrSvgMarkup(46);
+  updateInstallButton();
+  setupPrivacy();
+  initServiceWorker();
   syncControls();
   try {
     const t = document.createElement('canvas');
@@ -517,10 +832,11 @@ async function init() {
   try {
     if (window.claude && window.claude.use) downloads = await window.claude.use('downloads');
   } catch (e) { downloads = null; }
-  if (!downloads) toast('Saving files is not available in this view.');
+  if (!canSave()) toast('Saving files is not available in this view.');
   render();
 }
 init();
 </script>
 
-</body></html>
+</body>
+</html>
