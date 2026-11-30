@@ -171,6 +171,9 @@ body::before {
 .privacy-item a { color: var(--hs-link); font-weight: bold; text-decoration: none; }
 .privacy-item a:hover { text-decoration: underline; }
 .privacy-item code { background: #1a1a1a; border: 1px solid #383838; border-radius: 3px; padding: 0 4px; font-size: 10.5px; color: #ddd; }
+#cf-status { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid var(--hs-item-line); font-weight: 600; }
+#cf-status.cf-on { color: #f0b45a; }
+#cf-status.cf-off { color: #8fd6b5; }
 @media screen and (max-width: 700px) { .privacy-ribbon { margin-right: 0; } .privacy-ribbon::after { display: none; } .card-modal { padding: 8px 16px; } .card-modal-panel { max-height: 92vh; } }
 .top { display: grid; gap: 16px; grid-template-columns: 1.15fr 1fr; align-items: stretch; }
 @media (max-width: 720px) { .top { grid-template-columns: 1fr; } }
@@ -328,7 +331,7 @@ ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
       </section>
       <section class="privacy-item">
         <h3>✅ No accounts, cookies or third-party requests</h3>
-        <p>There is no sign-in, no advertising and no analytics script of its own. The page sets no cookies and keeps nothing in your browser's storage. It loads no outside fonts, scripts or images. If you install it as an app, your browser keeps copies of the page's own files so it opens offline. Clearing site data for this site removes them.</p>
+        <p>There is no sign-in, no advertising and no analytics script of its own. The page sets no cookies and keeps nothing in your browser's storage. The page's own code loads no outside fonts, scripts or images. If you install it as an app, your browser keeps copies of the page's own files so it opens offline. Clearing site data for this site removes them.</p>
       </section>
       <section class="privacy-item privacy-item-caveat" id="host-note"></section>
       <section class="privacy-item privacy-item-caveat">
@@ -771,6 +774,30 @@ function anchorSave(filename, data) {
   toast('Saved ' + filename);
 }
 
+/* ---- gameportal.win house styling: live check for Cloudflare's analytics script ----
+   Looks for the script tag Cloudflare injects (static.cloudflareinsights.com, marked
+   data-cf-beacon) and for network requests to cloudflareinsights.com or /cdn-cgi/rum.
+   It reports only what this page can see. A content blocker can hide the script. */
+function findCfAnalytics() {
+  const tag = Array.from(document.querySelectorAll('script')).some((s) =>
+    /cloudflareinsights\.com/i.test(s.src || '') || s.hasAttribute('data-cf-beacon'));
+  let seen = false;
+  try {
+    seen = performance.getEntriesByType('resource').some((e) => /cloudflareinsights\.com|\/cdn-cgi\/rum/i.test(e.name));
+  } catch (e) { /* resource timing unavailable */ }
+  return { tag, seen, found: tag || seen };
+}
+function updateCfStatus() {
+  const el = document.getElementById('cf-status');
+  if (!el) return;
+  const r = findCfAnalytics();
+  el.className = r.found ? 'cf-on' : 'cf-off';
+  el.textContent = r.found
+    ? '⚠️ Detected right now: Cloudflare\'s web analytics script is present on this page' +
+      (r.seen ? ' and has made requests to Cloudflare.' : '.')
+    : '✅ Not detected right now: no Cloudflare analytics script or requests were found on this page. A content blocker could hide one, so this shows what the page can see, not a guarantee.';
+}
+
 /* ---- gameportal.win house styling: privacy statement ---- */
 function setupPrivacy() {
   const note = $('host-note');
@@ -779,7 +806,7 @@ function setupPrivacy() {
   const p1 = document.createElement('p');
   if (/(^|\.)gameportal\.win$/i.test(host)) {
     h.textContent = '⚠️ Hosting: Cloudflare';
-    p1.textContent = 'This page is served through Cloudflare. As the host and CDN, Cloudflare may process technical connection data when delivering the page to you, typically your IP address, the time of the request, your browser\'s user-agent, and security or bot-mitigation signals. If Cloudflare\'s own web analytics is switched on for this domain, it adds its own measurement script, which this page does not control.';
+    p1.textContent = 'This page is served through Cloudflare. As the host and CDN, Cloudflare may process technical connection data when delivering the page to you, typically your IP address, the time of the request, your browser\'s user-agent, and security or bot-mitigation signals. Cloudflare can also add its own web analytics script to pages it serves. This page does not add it or see its data, and the line at the bottom of this section shows whether it is present right now.';
     const p2 = document.createElement('p');
     p2.append('That processing is Cloudflare\'s, not this tool\'s. Their handling of it is described in the ');
     const a = document.createElement('a');
@@ -796,8 +823,19 @@ function setupPrivacy() {
     p1.textContent = 'This copy is served by ' + (host || 'its web host') + ', which may process technical connection data (such as your IP address, the time of the request and your browser) when delivering the page. That host\'s own privacy policy applies. The copy on gameportal.win is served through Cloudflare.';
     note.append(h, p1);
   }
+  if (location.protocol !== 'file:') {
+    const s = document.createElement('p');
+    s.id = 'cf-status';
+    note.append(s);
+    updateCfStatus();
+    // Catch a script that is added after load, such as one injected by the host.
+    const mo = new MutationObserver(updateCfStatus);
+    mo.observe(document.head, { childList: true });
+    mo.observe(document.body, { childList: true });
+    window.addEventListener('load', () => setTimeout(updateCfStatus, 1500));
+  }
   const modal = $('privacy-modal');
-  const open = () => { modal.style.display = 'flex'; $('privacy-close').focus(); };
+  const open = () => { updateCfStatus(); modal.style.display = 'flex'; $('privacy-close').focus(); };
   const close = () => { modal.style.display = 'none'; $('privacy-btn').focus(); };
   $('privacy-btn').addEventListener('click', open);
   $('privacy-close').addEventListener('click', close);
