@@ -1,7 +1,7 @@
 /* Format Swap offline support. Caches this app's own files only.
    Bump CACHE when you change any file so installed copies pick up the update. */
 const PREFIX = 'format-swap-';
-const CACHE = 'format-swap-v3';
+const CACHE = 'format-swap-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
