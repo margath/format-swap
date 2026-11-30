@@ -1,6 +1,7 @@
 /* Format Swap offline support. Caches this app's own files only.
    Bump CACHE when you change any file so installed copies pick up the update. */
-const CACHE = 'format-swap-v2';
+const PREFIX = 'format-swap-';
+const CACHE = 'format-swap-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +10,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -23,9 +24,9 @@ self.addEventListener('fetch', (e) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put('index.html', copy));
         return res;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match('index.html', { cacheName: CACHE }))
     );
     return;
   }
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  e.respondWith(caches.match(req, { cacheName: CACHE }).then((hit) => hit || fetch(req)));
 });

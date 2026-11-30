@@ -330,8 +330,8 @@ ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
         <p>The same image can come out a little different in size or quality from one browser to another.</p>
       </section>
       <section class="privacy-item">
-        <h3>✅ No accounts, cookies or third-party requests</h3>
-        <p>There is no sign-in, no advertising and no analytics script of its own. The page sets no cookies and keeps nothing in your browser's storage. The page's own code loads no outside fonts, scripts or images. If you install it as an app, your browser keeps copies of the page's own files so it opens offline. Clearing site data for this site removes them.</p>
+        <h3>✅ No accounts, and no cookies or third-party requests of its own</h3>
+        <p>There is no sign-in, no advertising and no analytics script of its own. The page sets no cookies and keeps nothing in your browser's storage. The page's own code loads no outside fonts, scripts or images. If you install it as an app, your browser keeps copies of the page's own files so it opens offline. Clearing site data for this site removes them. A web host can add things of its own; see the hosting note below.</p>
       </section>
       <section class="privacy-item privacy-item-caveat" id="host-note"></section>
       <section class="privacy-item privacy-item-caveat">
@@ -792,10 +792,15 @@ function updateCfStatus() {
   if (!el) return;
   const r = findCfAnalytics();
   el.className = r.found ? 'cf-on' : 'cf-off';
-  el.textContent = r.found
-    ? '⚠️ Detected right now: Cloudflare\'s web analytics script is present on this page' +
-      (r.seen ? ' and has made requests to Cloudflare.' : '.')
-    : '✅ Not detected right now: no Cloudflare analytics script or requests were found on this page. A content blocker could hide one, so this shows what the page can see, not a guarantee.';
+  let text = '✅ Not detected right now: no Cloudflare analytics script or requests were found on this page. A content blocker could hide one, so this shows what the page can see, not a guarantee.';
+  if (r.tag) {
+    text = '⚠️ Detected right now: Cloudflare\'s web analytics script is present on this page' +
+      (r.seen ? ' and requests to Cloudflare analytics were recorded.' : '.');
+  } else if (r.seen) {
+    text = '⚠️ Detected right now: a request to Cloudflare analytics was recorded, but no matching script tag was found on this page.';
+  }
+  // Write only on change: the observer watches this element too, so rewriting would loop.
+  if (el.textContent !== text) el.textContent = text;
 }
 
 /* ---- gameportal.win house styling: privacy statement ---- */
@@ -830,13 +835,20 @@ function setupPrivacy() {
     updateCfStatus();
     // Catch a script that is added after load, such as one injected by the host.
     const mo = new MutationObserver(updateCfStatus);
-    mo.observe(document.head, { childList: true });
-    mo.observe(document.body, { childList: true });
+    mo.observe(document.head, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('load', () => setTimeout(updateCfStatus, 1500));
   }
   const modal = $('privacy-modal');
-  const open = () => { updateCfStatus(); modal.style.display = 'flex'; $('privacy-close').focus(); };
-  const close = () => { modal.style.display = 'none'; $('privacy-btn').focus(); };
+  // A request can be recorded without any change to the page, so re-check while open.
+  let cfTimer = 0;
+  const open = () => {
+    updateCfStatus();
+    clearInterval(cfTimer);
+    cfTimer = setInterval(updateCfStatus, 1000);
+    modal.style.display = 'flex'; $('privacy-close').focus();
+  };
+  const close = () => { clearInterval(cfTimer); modal.style.display = 'none'; $('privacy-btn').focus(); };
   $('privacy-btn').addEventListener('click', open);
   $('privacy-close').addEventListener('click', close);
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
